@@ -4,15 +4,21 @@ import { Setting } from "./entities/Setting";
 import { User } from "./entities/User";
 
 async function seed() {
-  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
-  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) throw new Error("ADMIN_EMAIL / ADMIN_PASSWORD missing");
-
   await AppDataSource.initialize();
 
   const users = AppDataSource.getRepository(User);
-  const email = ADMIN_EMAIL.toLowerCase();
-  if (!(await users.findOneBy({ email }))) {
-    await users.save({ name: "Admin", email, password: await bcrypt.hash(ADMIN_PASSWORD, 10) });
+
+  // kono admin na thaklei shudhu banabe
+  if ((await users.count()) === 0) {
+    const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD) throw new Error("ADMIN_EMAIL / ADMIN_PASSWORD missing");
+
+    await users.save({
+      name: "Admin",
+      email: ADMIN_EMAIL.toLowerCase(),
+      password: await bcrypt.hash(ADMIN_PASSWORD, 10),
+    });
+    console.log("Admin created");
   }
 
   const settings = AppDataSource.getRepository(Setting);
