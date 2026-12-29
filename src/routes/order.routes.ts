@@ -13,7 +13,7 @@ import { AppError } from "../utils/AppError";
 
 const router = Router();
 const repo = () => AppDataSource.getRepository(Order);
-const orderLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 20 });
+const orderLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 100 });
 
 const createSchema = z.object({
   customerName: z.string().trim().min(2).max(100),
